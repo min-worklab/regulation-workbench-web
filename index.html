@@ -80,9 +80,22 @@ function enhance(doc,section,panel){
 }
 
 function mountRegulations(doc){
+ const regStyle=doc.createElement('style');
+ regStyle.textContent=`
+ .reg-fields{display:grid;grid-template-columns:minmax(230px,1.2fr) minmax(150px,.7fr) minmax(150px,.7fr) minmax(250px,1.4fr);gap:16px;align-items:start;margin:16px 0}
+ .reg-fields>label{display:flex;flex-direction:column;gap:7px;min-width:0;font:inherit;font-weight:600;line-height:1.4;color:#123b60}
+ .reg-fields select,.reg-fields input{box-sizing:border-box;width:100%;min-width:0;height:46px;margin:0;padding:0 12px;border:1px solid #a8bacb;border-radius:6px;background:#fff;color:#162a41;font:inherit;font-weight:400;line-height:normal}
+ .reg-fields select{padding-right:30px}
+ .reg-fields input[type=file]{padding:5px 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ .reg-fields input[type=file]::file-selector-button{height:34px;margin:0 10px 0 0;padding:0 12px;border:0;border-radius:4px;background:#eaf2f8;color:#07559b;font:inherit;font-weight:600;cursor:pointer}
+ .reg-fields select:focus-visible,.reg-fields input:focus-visible{outline:2px solid #367fba;outline-offset:2px}
+ @media(max-width:1000px){.reg-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ @media(max-width:560px){.reg-fields{grid-template-columns:minmax(0,1fr)}}
+ `;
+ doc.head.append(regStyle);
  const p=doc.createElement('section');p.className='card section';p.style.cssText='background:white;border:1px solid #d9e2eb;border-radius:10px;padding:24px;margin:20px 0';
  const anchor=doc.getElementById('gptStep');const main=anchor.parentElement;main.prepend(p);
- p.innerHTML='<h2>내부 규정 관리</h2><p>현재 분석 기준과 개정 파일을 관리합니다. 확정된 규정 전문만 등록하고, 조문 검토 후 시행일이 도래하면 분석 기준으로 적용하세요.</p><div id="regCurrent"></div><details><summary>개정 규정 등록 및 버전 이력</summary><p>HWPX 또는 텍스트 PDF 전문 (최대 15MB). 스캔 PDF 및 신구대비표는 사용하지 마세요.</p><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end"><label>규정 선택<select id="regId" style="display:block"><option value="REG001">연구관리규정</option><option value="REG002">연구관리지침</option><option value="REG003">학생연구자 지원규정</option><option value="REG004">연구물품 중앙구매 관리지침</option></select></label><label>개정일<input id="regRevision" type="date" style="display:block"></label><label>시행일<input id="regEffective" type="date" style="display:block"></label><label>규정 전문<input id="regFile" type="file" accept=".hwpx,.pdf" style="display:block"></label></div><p><label><input id="regCertified" type="checkbox"> 공포·확정된 규정 전문이며 개정일과 시행일을 확인했습니다.</label></p><div class="revision-actions"><button class="btn" id="regUpload">등록 및 조문 추출</button><button class="btn alt" id="regRefresh">버전 이력 조회</button></div><p id="regStatus" role="status"></p><div id="regHistory"></div><div id="regPreview"></div></details>';
+ p.innerHTML='<h2>내부 규정 관리</h2><p>현재 분석 기준과 개정 파일을 관리합니다. 확정된 규정 전문만 등록하고, 조문 검토 후 시행일이 도래하면 분석 기준으로 적용하세요.</p><div id="regCurrent"></div><details><summary>개정 규정 등록 및 버전 이력</summary><p>HWPX 또는 텍스트 PDF 전문 (최대 15MB). 스캔 PDF 및 신구대비표는 사용하지 마세요.</p><div class="reg-fields"><label>규정 선택<select id="regId" style="display:block"><option value="REG001">연구관리규정</option><option value="REG002">연구관리지침</option><option value="REG003">학생연구자 지원규정</option><option value="REG004">연구물품 중앙구매 관리지침</option></select></label><label>개정일<input id="regRevision" type="date" style="display:block"></label><label>시행일<input id="regEffective" type="date" style="display:block"></label><label>규정 전문<input id="regFile" type="file" accept=".hwpx,.pdf" style="display:block"></label></div><p><label><input id="regCertified" type="checkbox"> 공포·확정된 규정 전문이며 개정일과 시행일을 확인했습니다.</label></p><div class="revision-actions"><button class="btn" id="regUpload">등록 및 조문 추출</button><button class="btn alt" id="regRefresh">버전 이력 조회</button></div><p id="regStatus" role="status"></p><div id="regHistory"></div><div id="regPreview"></div></details>';
  const q=id=>doc.getElementById(id), status=q('regStatus'), history=q('regHistory'), preview=q('regPreview');let busy=false;
  const el=(tag,t)=>{const e=doc.createElement(tag);e.textContent=t;return e;};
  const snapshot=JSON.parse(doc.getElementById('snapshotData').textContent);
