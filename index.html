@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src data: blob:; font-src data:; frame-src 'self' blob: data: about:; object-src 'none'; base-uri 'none'; form-action 'none'"><title>연구규정 고도화 Workbench</title>
+<style>body{margin:0;background:#f3f6f9;color:#162a41;font:16px/1.6 "Malgun Gothic",sans-serif}header{background:#07366b;color:white;padding:24px 6%}h1{margin:0;font-size:30px}main{max-width:760px;margin:40px auto;padding:28px;background:white;border:1px solid #d9e2eb;border-radius:12px}input,button{font:inherit;padding:12px;border-radius:6px;border:1px solid #a8bacb}input{width:100%;box-sizing:border-box}button{background:#07559b;color:white;border:0;cursor:pointer;margin-top:12px}button:disabled{opacity:.6;cursor:wait}#workspace{border:0;width:100%;height:100dvh;display:block}[hidden]{display:none!important}</style></head>
+<body><header id="heading"><small>한양대학교 | RESEARCH ADMINISTRATION</small><h1>연구규정 고도화 Workbench</h1></header>
+<main id="login"><h2>GitHub 연결</h2><p>기존 비공개 저장소의 규정 및 법령 자료를 불러옵니다. 토큰은 이 화면을 닫으면 사라지며 저장하지 않습니다.</p><form id="loginForm"><label for="token">Fine-grained personal access token</label><input id="token" type="password" autocomplete="off" spellcheck="false" required><button id="connect">Workbench 열기</button></form><p>토큰은 regulation-workbench 저장소만 선택하고 Contents 읽기, Actions 읽기 및 쓰기 권한으로 발급하세요. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">토큰 발급</a></p><p id="status" role="status"></p></main><iframe id="workspace" title="연구규정 고도화 Workbench" hidden></iframe>
+<script>
+(()=>{'use strict';
+const repo='https://api.github.com/repos/min-worklab/regulation-workbench', $=id=>document.getElementById(id);
+const frame=$('workspace');let token='', snapshotHash='', active=false;
+async function api(path,{method='GET',body,raw=false}={}){
+ const response=await fetch(repo+path,{method,headers:{Authorization:'Bearer '+token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),cache:'no-store',redirect:'error',credentials:'omit'});
+ if(!response.ok)throw Error('GitHub HTTP '+response.status+' · 권한, 무료 한도 또는 실행 내역을 확인하세요.');
+ if(response.status===204)return null;return raw?response.text():response.json();
+}
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+async function hash(s){return hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s.replace(/\r\n/g,'\n').replace(/\r/g,'\n'))));}
+async function run(doc,button,status){
+ if(active)return;
+ const selected=[...doc.querySelectorAll('input[data-package]:checked')].map(e=>e.dataset.package);
+ if(!selected.length||selected.length>4||new Set(selected.map(p=>p.split('/')[2])).size!==selected.length){status.textContent='법령마다 하나씩, 1~4개 비교 구간을 선택하세요.';return;}
+ if(!doc.getElementById('confirmWorkbenchAnalysis').checked){status.textContent='내부 규정 텍스트의 Copilot 전송 및 AI 학습 설정을 확인해 주세요.';return;}
+ const id=crypto.randomUUID().replaceAll('-','');
+ active=true;button.disabled=true;
+ try{
+ status.textContent='중복 실행 확인 중…';
+ const running=await api('/actions/workflows/copilot-analysis.yml/runs?per_page=30');
+ if(running.workflow_runs.some(x=>['queued','in_progress','waiting','requested','pending'].includes(x.status)))throw Error('이미 분석 작업이 실행 중입니다. 완료 후 다시 시도하세요.');
+ status.textContent='AI 분석 요청 중…';
+ await api('/actions/workflows/copilot-analysis.yml/dispatches',{method:'POST',body:{ref:'main',inputs:{selection:selected.join(','),confirm_internal_data:'true',request_id:id,snapshot_sha256:snapshotHash}}});
+ status.textContent='요청 완료 · 대기 중';
+ let match;const until=Date.now()+20*60*1000;
+ while(Date.now()<until){
+  const list=await api('/actions/workflows/copilot-analysis.yml/runs?event=workflow_dispatch&per_page=30');
+  match=list.workflow_runs.find(x=>x.display_title==='Regulation analysis '+id);
+  if(match){status.textContent='AI 분석 · '+({queued:'대기 중',in_progress:'분석 중',completed:'실행 완료'}[match.status]||match.status);
+   if(match.status==='completed')break;}
+  await delay(10000);
+ }
+ if(!match||match.status!=='completed')throw Error('확인 시간 초과 · GitHub 실행 기록에서 요청 ID '+id+' 확인');
+ if(match.conclusion!=='success')throw Error('분석 '+match.conclusion+' · 자동 재실행하지 않습니다.');
+ const result=JSON.parse(await api('/contents/results/'+id+'.json?ref=analysis-results',{raw:true}));
+ if(result.workbench_analysis?.snapshot_sha256!==snapshotHash||JSON.stringify(result.workbench_analysis?.selection)!==JSON.stringify(selected)||result.format!=='regulation-revision-issue-judgment'||!Array.isArray(result.revision_changes))throw Error('결과의 대상 또는 형식이 일치하지 않습니다.');
+ const input=doc.getElementById('judgmentInput'), dt=new DataTransfer();dt.items.add(new File([JSON.stringify(result)],'issue_judgment.json',{type:'application/json'})); input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));
+ status.textContent='분석 완료 · STEP 5에 자동 등록 요청했습니다. 등록 상태를 확인하세요.';
+ }catch(e){status.textContent=e.message+' · 요청 ID: '+id;}finally{active=false;button.disabled=false;}
+}
+function mount(doc){
+ const section=doc.getElementById('gptStep');if(!section||!doc.getElementById('judgmentInput'))throw Error('Workbench 화면 구조가 변경되었습니다.');
+ const p=section.querySelector('p');p.textContent='STEP 3에서 비교 구간을 선택한 후 직접 AI 분석을 실행하세요. 결과는 검증을 거쳐 STEP 5에 자동 등록됩니다.';
+ const panel=doc.createElement('div');panel.className='snapshot-note';panel.innerHTML='<label><input type="checkbox" id="confirmWorkbenchAnalysis"> AI 학습 설정을 확인했으며 선택한 내부 규정 텍스트의 Copilot 전송을 승인합니다.</label><div class="revision-actions"><button type="button" class="btn" id="directAnalysis">Copilot 분석 실행</button></div><p id="directStatus" role="status">필요할 때만 수동 실행합니다. 무료 한도 초과 시 자동 재시도하지 않습니다. <a href="https://github.com/settings/billing" target="_blank" rel="noopener noreferrer">GitHub 사용량 확인</a></p>';
+ p.after(panel);const button=doc.getElementById('directAnalysis'),status=doc.getElementById('directStatus');
+ button.addEventListener('click',()=>run(doc,button,status));
+ const logout=doc.createElement('button');logout.type='button';logout.className='btn alt';logout.textContent='연결 종료';logout.addEventListener('click',()=>{if(active&&!confirm('화면을 닫아도 GitHub에서 실행 중인 분석은 취소되지 않습니다. 종료할까요?'))return;location.reload();});panel.append(logout);
+}
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();token=$('token').value.trim();$('token').value='';$('connect').disabled=true;$('status').textContent='비공개 Workbench 불러오는 중…';
+ try{
+ const html=await api('/contents/dashboard.html?ref=law-history',{raw:true}); snapshotHash=await hash(html);
+ if(!html.includes('id="snapshotData"')||!html.includes('id="revisionData"'))throw Error('Workbench 파일이 올바르지 않습니다.');
+ frame.addEventListener('load',()=>{try{mount(frame.contentDocument);$('heading').hidden=true;$('login').hidden=true;frame.hidden=false;}catch(err){$('status').textContent=err.message;$('connect').disabled=false;token='';}},{once:true});
+ frame.srcdoc=html;
+ }catch(err){token='';$('status').textContent=err.message;$('connect').disabled=false;}
+});
+})();
+</script></body></html>
