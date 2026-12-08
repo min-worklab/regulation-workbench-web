@@ -42,16 +42,50 @@ async function run(doc,button,status){
  const result=JSON.parse(await api('/contents/results/'+id+'.json?ref=analysis-results',{raw:true}));
  if(result.workbench_analysis?.snapshot_sha256!==snapshotHash||JSON.stringify(result.workbench_analysis?.selection)!==JSON.stringify(selected)||result.format!=='regulation-revision-issue-judgment'||!Array.isArray(result.revision_changes))throw Error('결과의 대상 또는 형식이 일치하지 않습니다.');
  const input=doc.getElementById('judgmentInput'), dt=new DataTransfer();dt.items.add(new File([JSON.stringify(result)],'issue_judgment.json',{type:'application/json'})); input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));
- status.textContent='분석 완료 · STEP 5에 자동 등록 요청했습니다. 등록 상태를 확인하세요.';
+ status.textContent='분석 완료 · STEP 5에서 판단 결과와 검토 근거를 확인하세요.';
  }catch(e){status.textContent=e.message+' · 요청 ID: '+id;}finally{active=false;button.disabled=false;}
 }
+
+function enhance(doc,section,panel){
+ const make=(tag,text,cls)=>{const el=doc.createElement(tag);if(text)el.textContent=text;if(cls)el.className=cls;return el;};
+ const obsolete=doc.getElementById('copyCopilotSelection');if(obsolete)obsolete.parentElement.style.display='none';obsolete.parentElement.hidden=true;
+ const fallback=make('details');fallback.append(make('summary','예비 분석 방법 · ChatGPT (필요 시 사용)','small'));
+ for(const el of [...section.children]){if(el===panel||el.hidden||el.tagName==='H2'||el===section.querySelector('p'))continue;fallback.append(el);}
+ section.append(fallback);
+ const note=doc.getElementById('snapshotNote');if(note){note.textContent=note.textContent.replace(/새 조회[^.]*[.]/g,'최신 조회 결과는 Workbench에 다시 연결하면 반영됩니다.').replace(/읽기 전용 파일입니다[.]/g,'조회 결과입니다.');}
+ for(const a of doc.querySelectorAll('.watch-actions a'))if(a.textContent.includes('최신 화면 다운로드')){a.hidden=true;a.style.display='none';}
+ const step=doc.getElementById('judgmentStep'),input=doc.getElementById('judgmentInput');
+ step.querySelector('h2').textContent='STEP 5 · AI 분석 결과';
+ step.querySelector('p').textContent='AI 판단 결과는 자동 등록됩니다. 개정 필요성, 판단 근거 및 추가 확인 사항을 검토하세요. 수동 등록은 예비 분석 시 사용할 수 있습니다.';
+ const flow=doc.querySelector('#flow5 h3');if(flow)flow.textContent='AI 분석 결과';
+ const view=make('div');view.style.marginTop='16px';step.append(view);
+ let serial=0;
+ function render(result){
+ view.replaceChildren();
+ if(!Array.isArray(result.issues))return;
+ const categories=[['mandatory','필수 개정'],['recommended','개정 권고'],['maintain','현행 유지'],['review_required','추가 확인'],['not_applicable','해당 없음']];
+ const counts=make('div');counts.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0';
+ for(const [key,label] of categories){const tile=make('div',null,'snapshot-note');tile.append(make('div',label,'small'),make('strong',String(result.summary?.[key+'_count']??result.issues.filter(x=>x.decision===key).length)+'건'));counts.append(tile);}view.append(counts);
+ const actions=make('div',null,'revision-actions');
+ if(typeof result.report_markdown==='string'&&result.report_markdown){const b=make('button','개정 검토 보고서 받기 (MD)','btn alt');b.type='button';b.addEventListener('click',()=>{const url=URL.createObjectURL(new Blob([result.report_markdown],{type:'text/markdown;charset=utf-8'}));const a=make('a');a.href=url;a.download='revision_review.md';doc.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);});actions.append(b);}
+ view.append(actions);
+ for(const issue of result.issues){const d=make('details');d.style.cssText='border:1px solid #d9e2eb;border-radius:6px;padding:14px;margin:10px 0';d.append(make('summary',(categories.find(x=>x[0]===issue.decision)?.[1]||issue.decision||'판단')+' · '+(issue.issue_title||issue.issue_id||'')));
+ for(const [label,value] of [['법령 변경 내용',issue.legal_change_summary],['판단 근거',issue.integrated_reason]]){if(value)d.append(make('h4',label),make('p',String(value)));}
+ for(const reg of issue.affected_regulations||[]){d.append(make('h4',String(reg.regulation_title||'내부규정')+' '+(reg.affected_units||[]).join(', ')),make('p',String(reg.reason||'')),make('p',String(reg.revision_strategy||'')));}
+ for(const x of issue.additional_review||[])d.append(make('p','추가 확인 · '+String(x)));view.append(d);}
+ if(result.pending_sources?.length){view.append(make('h3','추가 확인할 하위 기준'));for(const x of result.pending_sources)view.append(make('p',String(x.source_title||'')+' · '+String(x.reason||'')));}
+ }
+ input.addEventListener('change',async()=>{const n=++serial;const f=input.files[0];view.replaceChildren();if(!f)return;try{const result=JSON.parse(await f.text());if(n===serial)render(result);}catch{}});
+ doc.getElementById('clearJudgment')?.addEventListener('click',()=>{serial++;view.replaceChildren();});
+}
+
 function mount(doc){
  const section=doc.getElementById('gptStep');if(!section||!doc.getElementById('judgmentInput'))throw Error('Workbench 화면 구조가 변경되었습니다.');
  const p=section.querySelector('p');p.textContent='STEP 3에서 비교 구간을 선택한 후 직접 AI 분석을 실행하세요. 결과는 검증을 거쳐 STEP 5에 자동 등록됩니다.';
  const panel=doc.createElement('div');panel.className='snapshot-note';panel.innerHTML='<label><input type="checkbox" id="confirmWorkbenchAnalysis"> AI 학습 설정을 확인했으며 선택한 내부 규정 텍스트의 Copilot 전송을 승인합니다.</label><div class="revision-actions"><button type="button" class="btn" id="directAnalysis">Copilot 분석 실행</button></div><p id="directStatus" role="status">필요할 때만 수동 실행합니다. 무료 한도 초과 시 자동 재시도하지 않습니다. <a href="https://github.com/settings/billing" target="_blank" rel="noopener noreferrer">GitHub 사용량 확인</a></p>';
  p.after(panel);const button=doc.getElementById('directAnalysis'),status=doc.getElementById('directStatus');
  button.addEventListener('click',()=>run(doc,button,status));
- const logout=doc.createElement('button');logout.type='button';logout.className='btn alt';logout.textContent='연결 종료';logout.addEventListener('click',()=>{if(active&&!confirm('화면을 닫아도 GitHub에서 실행 중인 분석은 취소되지 않습니다. 종료할까요?'))return;location.reload();});panel.append(logout);
+ const logout=doc.createElement('button');logout.type='button';logout.className='btn alt';logout.textContent='연결 종료';logout.addEventListener('click',()=>{if(active&&!confirm('화면을 닫아도 GitHub에서 실행 중인 분석은 취소되지 않습니다. 종료할까요?'))return;location.reload();});panel.append(logout);enhance(doc,section,panel);
 }
 $('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();token=$('token').value.trim();$('token').value='';$('connect').disabled=true;$('status').textContent='비공개 Workbench 불러오는 중…';
