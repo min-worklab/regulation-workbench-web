@@ -73,7 +73,7 @@ function enhance(doc,section,panel){
  for(const [label,value] of [['법령 변경 내용',issue.legal_change_summary],['판단 근거',issue.integrated_reason]]){if(value)d.append(make('h4',label),make('p',String(value)));}
  for(const reg of issue.affected_regulations||[]){d.append(make('h4',String(reg.regulation_title||'내부규정')+' '+(reg.affected_units||[]).join(', ')),make('p',String(reg.reason||'')),make('p',String(reg.revision_strategy||'')));}
  for(const x of issue.additional_review||[])d.append(make('p','추가 확인 · '+String(x)));view.append(d);}
- if(result.pending_sources?.length){view.append(make('h3','추가 확인할 하위 기준'));for(const x of result.pending_sources)view.append(make('p',String(x.source_title||'')+' · '+String(x.reason||'')));}
+ if(result.pending_sources?.length){view.append(make('h3','추가 확인할 하위 기준'));const list=make('ul');for(const x of result.pending_sources){const label=typeof x==='string'?x.trim():[x?.source_title||x?.title||x?.source_id,x?.reason||x?.description||x?.note].filter(Boolean).map(String).join(' · ');if(label)list.append(make('li',label));}if(list.childElementCount)view.append(list);else view.append(make('p','상세 내용은 개정 검토 보고서를 확인하세요.'));}
  }
  input.addEventListener('change',async()=>{const n=++serial;const f=input.files[0];view.replaceChildren();if(!f)return;try{const result=JSON.parse(await f.text());if(n===serial)render(result);}catch{}});
  doc.getElementById('clearJudgment')?.addEventListener('click',()=>{serial++;view.replaceChildren();});
