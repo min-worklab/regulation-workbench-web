@@ -125,7 +125,33 @@ function mountRegulations(doc){
  q('regUpload').onclick=()=>guard(async()=>{const f=q('regFile').files[0],fmt=f?.name.split('.').pop().toLowerCase(),rev=q('regRevision').value,eff=q('regEffective').value;if(!f||!['pdf','hwpx'].includes(fmt)||f.size>15*1024*1024||!rev||!eff||!q('regCertified').checked)throw Error('파일, 개정일, 시행일 및 확정 여부를 확인하세요.');const id=crypto.randomUUID().replaceAll('-','');status.textContent='비공개 저장소에 업로드 중…';await put(id+'/source.'+fmt,new Uint8Array(await f.arrayBuffer()));await put(id+'/request.json',new TextEncoder().encode(JSON.stringify({regulation_id:q('regId').value,source_file:f.name,source_format:fmt,revision_date:rev,effective_date:eff})));await workflow('prepare',id);status.textContent='조문 추출 완료 · 비교 결과를 검토하세요.';await refresh();await show(id);});
 }
 
-function mount(doc){
+
+// Use the verified engine from the private repository, without copying private data into the public launcher.
+function installRevisionEngine(revisionData,engine){
+ if(!revisionData||!engine)throw Error('최신 출력 엔진을 불러오지 못했습니다.');
+ let html=JSON.parse(revisionData.textContent);
+ const close='</scr'+'ipt>';
+ const replaceScript=(marker,exportName,source)=>{
+  if(typeof source!=='string'||!source.startsWith(marker)||!source.includes('window.'+exportName+'=')||source.toLowerCase().includes(close))throw Error('최신 출력 엔진 형식이 올바르지 않습니다: '+exportName);
+  const start=html.indexOf(marker),end=html.indexOf(close,start);
+  if(start<0||end<0||!html.slice(start,end).includes('window.'+exportName+'='))throw Error('기존 출력 엔진 위치를 찾지 못했습니다: '+exportName);
+  html=html.slice(0,start)+source.trimEnd()+'\n'+html.slice(end);
+ };
+ let hw=engine.hw;
+ // Preserve the web-specific institution/bylaw date normalization.
+ const metaBlock="    // 기관·내규 표기 안의 일부개정/전부개정/제정 일자는 시행일과 같은 이번 개정일로 통일한다.\n    line=line.replace(/\\[([^\\]]*(?:일부\\s*개정|전부\\s*개정|제정)[^\\]]*)\\]/g,(whole,body)=>{\n      const replaced=body.replace(/\\d{4}\\.\\s*\\d{1,2}\\.\\s*\\d{1,2}\\.?/g,d);\n      return `[${replaced.replace(/(\\d\\.)\\s*(일부|전부)\\s*개정/g,'$1 $2 개정')}]`;\n    });\n";
+ if(!hw.includes(metaBlock.trim())){
+  const p=hw.indexOf('function updatedMetaLines(project)');
+  const q=hw.indexOf('    meta[i]=line;',p);
+  if(p<0||q<0)throw Error('시행정보 보정 위치를 찾지 못했습니다.');
+  hw=hw.slice(0,q)+metaBlock+hw.slice(q);
+ }
+ replaceScript("(function(){\n  const td = new TextDecoder('utf-8');",'ZipUtil',engine.zip);
+ replaceScript("(function(){\nconst HP='http://www.hancom.co.kr/hwpml/2011/paragraph';",'HwpxBrowser',hw);
+ revisionData.textContent=JSON.stringify(html);
+}
+
+function mount(doc,engine){
  const revisionData=doc.getElementById('revisionData');
  if(revisionData){const revisionHTML=JSON.parse(revisionData.textContent);if(!revisionHTML.includes('analyzer-header-alignment')){revisionData.textContent=JSON.stringify(revisionHTML.replace('</head>', '<style>'+"/* analyzer-header-alignment */\n.analysis-import-head > div:first-child,\n.post-apply-review-head > div:first-child { flex: 1 1 0; min-width: 0; overflow-wrap: break-word; word-break: keep-all; }\n.analysis-import-head > .analysis-import-actions,\n.post-apply-review-head > .analysis-import-actions { flex: 0 0 auto; align-items: center; flex-wrap: nowrap; }\n.analysis-import-actions > .button { flex: 0 0 auto; white-space: nowrap; }\n@media (max-width: 900px) {\n  .analysis-import-head, .post-apply-review-head { flex-direction: column; align-items: flex-start; }\n  .analysis-import-head > div:first-child, .post-apply-review-head > div:first-child { flex: auto; width: 100%; }\n  .analysis-import-head > .analysis-import-actions, .post-apply-review-head > .analysis-import-actions { width: 100%; flex-wrap: wrap; justify-content: flex-start; }\n}\n"+'</style></head>'));}}
  if(revisionData){let html=JSON.parse(revisionData.textContent);const start=html.indexOf('function checkUnitNumbering(a) {'),end=html.indexOf('function checkArticlePrefix(a)',start);if(start>=0&&end>start&&html.slice(start,end).includes('let expectedPara = 1;')){html=html.slice(0,start)+"function checkUnitNumbering(a) {\n  const issues = [], text = currentArticleText(a);\n  if (!text) return issues;\n  const loc = articleLabel(a)+(a.heading ? '('+a.heading+')' : '');\n  const groups = new Map();\n  for (const u of parseStrictImportUnits(text)) {\n    const suffix = u.type === 'para' ? /제\\d+항$/ : u.type === 'subitem' ? /[가-하]목$/ : /제\\d+호$/;\n    const parent = u.path.replace(suffix, '');\n    const n = u.type === 'subitem' ? REVIEW_KOREAN.indexOf(u.label)+1 : u.num;\n    if(u.type === 'subitem' && !/제\\d+호$/.test(parent)) {\n      issues.push(issue('error','목 계층 확인',u.path+'의 상위 호를 확인하지 못했습니다.',loc,a.id,'','조문체계'));\n      continue;\n    }\n    if(!Number.isInteger(n)||n<1)continue;\n    const key = parent+'|'+u.type;\n    const expected = groups.get(key) || 1;\n    const unit = u.type === 'para' ? '항' : u.type === 'subitem' ? '목' : '호';\n    if(n !== expected) {\n      const show = k => u.type === 'para' ? (REVIEW_CIRCLED[k-1]||k) : u.type === 'subitem' ? (REVIEW_KOREAN[k-1]||k) : k+'.';\n      issues.push(issue('error',unit+' 번호 순서 확인',parent+'의 '+unit+' 번호: 예상 '+show(expected)+', 실제 '+show(n)+'. 같은 상위 단위 안의 번호를 확인해 주세요.',loc,a.id,'','조문체계'));\n    }\n    groups.set(key,n+1);\n  }\n  return issues;\n}\n\n"+html.slice(end);revisionData.textContent=JSON.stringify(html);}}
@@ -152,6 +178,7 @@ function mount(doc){
  if(!html.includes("`${src}에서 삭제 조문 ${x.oldNo}를 인용하고 있습니다.`"))throw Error('인용관계 업데이트 대상 불일치');html=html.replace("`${src}에서 삭제 조문 ${x.oldNo}를 인용하고 있습니다.`",()=>"x.kind==='review'?'원본과 개정안 인용 대응을 직접 확인하세요.':`${src}에서 삭제 조문 ${x.oldNo}를 인용하고 있습니다.`");
  revisionData.textContent=JSON.stringify(html);}}
  if(revisionData){let html=JSON.parse(revisionData.textContent);if(!html.includes('function repairSplitArticleHistories(')){for(const [before,after] of [["if (/정의/.test(heading) && itemLines.length","if (/^(?:(?:용어(?:의)?\\s*)?정의|용어의\\s*뜻|용어의\\s*의미)$/.test(heading) && itemLines.length"],["function initializeProjectV03(p){","function repairSplitArticleHistories(a){\n  const original=a.original_text||a.text||'';\n  const split=/[ \\t]*([<〈])\\s*(개정|신설|삭제)[ \\t]*\\r?\\n[ \\t]*(\\d{4}\\.[ \\t]*\\d{1,2}\\.(?:[ \\t]*\\d{1,2}\\.)?)[ \\t]*([>〉])[ \\t]*(?=\\r?\\n|$)/g;\n  const matches=Array.from(original.matchAll(split)).filter(m=>(m[1]==='<'&&m[4]==='>')||(m[1]==='〈'&&m[4]==='〉'));\n  if(!matches.length)return;\n  const removed=new Set(), recovered=[];\n  for(const m of matches){\n    const line=original.slice(0,m.index).split(/\\r?\\n/).length-1;\n    removed.add(line+1);\n    recovered.push({line,marker:m[1]+m[2]+' '+m[3]+m[4]});\n  }\n  const clean=t=>String(t).replace(split,(whole,open,type,date,close)=>((open==='<'&&close==='>')||(open==='〈'&&close==='〉'))?'':whole);\n  const shift=i=>i-Array.from(removed).filter(n=>n<i).length;\n  const by={};\n  for(const [key,markers] of Object.entries(a.history_by_line||{})){\n    const i=Number(key); if(!removed.has(i))by[shift(i)]=[...markers];\n  }\n  for(const {line,marker} of recovered){\n    const dest=shift(line);(by[dest]||=[]).push(marker);\n    (a.histories||=[]).push(marker);\n  }\n  a.history_by_line=by;\n  for(const field of ['text','original_text','amended_text','draft_text'])if(typeof a[field]==='string')a[field]=clean(a[field]);\n}\nfunction initializeProjectV03(p){"],["  for(const a of (p.articles||[])){\n    if(p.history_overrides","  for(const a of (p.articles||[])){\n    repairSplitArticleHistories(a);\n    if(p.history_overrides"],["const m=String(raw||'').match(/(\\d{4})\\.\\s*(\\d{1,2})\\.\\s*(\\d{1,2})\\./);","const m=String(raw||'').match(/(\\d{4})\\.\\s*(\\d{1,2})\\.(?:\\s*(\\d{1,2})\\.)?/);"],["return m?`${Number(m[1])}. ${Number(m[2])}. ${Number(m[3])}.`:'';","return m?`${Number(m[1])}. ${Number(m[2])}.${m[3]?' '+Number(m[3])+'.':''}`:'';"],["matchAll(/\\d{4}\\.\\s*\\d{1,2}\\.\\s*\\d{1,2}\\./g)","matchAll(/\\d{4}\\.\\s*\\d{1,2}\\.(?:\\s*\\d{1,2}\\.)?/g)"]]){if(!html.includes(before))throw Error('개정연혁 업데이트 대상 불일치');html=html.replaceAll(before,()=>after);}revisionData.textContent=JSON.stringify(html);}}
+ installRevisionEngine(revisionData,engine);
  const section=doc.getElementById('gptStep');if(!section||!doc.getElementById('judgmentInput'))throw Error('Workbench 화면 구조가 변경되었습니다.');
  const p=section.querySelector('p');p.textContent='STEP 3에서 비교 구간을 선택한 후 직접 AI 분석을 실행하세요. 결과는 검증을 거쳐 STEP 5에 자동 등록됩니다.';
  const panel=doc.createElement('div');panel.className='snapshot-note';panel.innerHTML='<label><input type="checkbox" id="confirmWorkbenchAnalysis"> AI 학습 설정을 확인했으며 선택한 내부 규정 텍스트의 Copilot 전송을 승인합니다.</label><div class="revision-actions"><button type="button" class="btn" id="directAnalysis">Copilot 분석 실행</button></div><p id="directStatus" role="status">필요할 때만 수동 실행합니다. 무료 한도 초과 시 자동 재시도하지 않습니다. <a href="https://github.com/settings/billing" target="_blank" rel="noopener noreferrer">GitHub 사용량 확인</a></p>';
@@ -162,9 +189,10 @@ function mount(doc){
 $('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();token=$('token').value.trim();$('token').value='';$('connect').disabled=true;$('status').textContent='비공개 Workbench 불러오는 중…';
  try{
- const html=await api('/contents/dashboard.html?ref=law-history',{raw:true}); snapshotHash=await hash(html);
+ const ref='8911547a8390c953847258cbf29b115a022d8c21';
+ const [html,zip,hw]=await Promise.all([api('/contents/dashboard.html?ref=law-history',{raw:true}),api('/contents/web/revision/zip_utils.js?ref='+ref,{raw:true}),api('/contents/web/revision/hwpx_browser.js?ref='+ref,{raw:true})]); snapshotHash=await hash(html);
  if(!html.includes('id="snapshotData"')||!html.includes('id="revisionData"'))throw Error('Workbench 파일이 올바르지 않습니다.');
- frame.addEventListener('load',()=>{try{mount(frame.contentDocument);$('heading').hidden=true;$('login').hidden=true;frame.hidden=false;}catch(err){$('status').textContent=err.message;$('connect').disabled=false;token='';}},{once:true});
+ frame.addEventListener('load',()=>{try{mount(frame.contentDocument,{zip,hw});$('heading').hidden=true;$('login').hidden=true;frame.hidden=false;}catch(err){$('status').textContent=err.message;$('connect').disabled=false;token='';}},{once:true});
  frame.srcdoc=html;
  }catch(err){token='';$('status').textContent=err.message;$('connect').disabled=false;}
 });
