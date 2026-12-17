@@ -12,8 +12,177 @@
  font-weight:700;font-style:normal;font-display:swap;
 }
 :root,body{font-family:"KoPubWorld Dotum","Malgun Gothic","맑은 고딕",sans-serif!important;font-weight:400;font-synthesis:none}button,input,select,textarea{font-family:inherit!important}.print-notice,.notice-editor-toolbar{font-family:"KoPubWorld Dotum","Malgun Gothic","맑은 고딕",sans-serif!important}
-.suite-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px max(16px,4vw);background:#fff;border-bottom:1px solid #d9e2eb;font:inherit}.suite-nav a,.suite-nav button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 14px;border:1px solid #d9e2eb;border-radius:999px;color:#193878;background:#fff;font:inherit;font-weight:700;line-height:1.4;text-decoration:none;cursor:pointer;margin:0;box-sizing:border-box}.suite-nav [aria-current="page"]{background:#edf3ff;border-color:#c8d7f4;color:#193878}.suite-nav a:hover,.suite-nav button:hover{background:#edf3ff}.suite-nav :focus-visible{outline:3px solid #8caaf8;outline-offset:2px}@media print{.suite-nav{display:none!important}}</style></head>
-<body><header id="heading"><small>한양대학교 | RESEARCH ADMINISTRATION</small><h1>연구규정 고도화 Workbench (관리자용)</h1></header><nav class="suite-nav" id="loginSuiteNav" aria-label="연구규정 업무 시스템"><a href="https://research-support-wiki-test.vleed.workers.dev/regulations" target="_blank" rel="noopener noreferrer">내부 규정 통합 저장소 (테스트)</a><a href="https://min-worklab.github.io/regulation-workbench-web/" aria-current="page">연구규정 고도화 Workbench</a><a href="https://min-worklab.github.io/regulation-workbench-web/?view=revision">규정 개정 시스템</a><a href="https://research-support-wiki-test.vleed.workers.dev/admin" target="_blank" rel="noopener noreferrer">연구지원 WIKI (테스트)</a></nav>
+.suite-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px max(16px,4vw);background:#fff;border-bottom:1px solid #d9e2eb;font:inherit}.suite-nav a,.suite-nav button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 14px;border:1px solid #d9e2eb;border-radius:999px;color:#193878;background:#fff;font:inherit;font-weight:700;line-height:1.4;text-decoration:none;cursor:pointer;margin:0;box-sizing:border-box}.suite-nav [aria-current="page"]{background:#edf3ff;border-color:#c8d7f4;color:#193878}.suite-nav a:hover,.suite-nav button:hover{background:#edf3ff}.suite-nav :focus-visible{outline:3px solid #8caaf8;outline-offset:2px}@media print{.suite-nav{display:none!important}}</style><style>
+@font-face{
+  font-family:"KoPubWorld Dotum";
+  src:local("KoPubWorldDotum Medium"),
+  local("KoPubWorldDotum_Pro Medium"),
+  url("https://cdn.jsdelivr.net/gh/projectnoonnu/2507-1@1.0/KoPubWorldDotumMedium.woff2") format("woff2");
+  font-weight:400;
+  font-style:normal;
+  font-display:swap;
+}
+@font-face{
+  font-family:"KoPubWorld Dotum";
+  src:local("KoPubWorldDotum Bold"),
+  local("KoPubWorldDotum_Pro Bold"),
+  url("https://cdn.jsdelivr.net/gh/projectnoonnu/2507-1@1.0/KoPubWorldDotumBold.woff2") format("woff2");
+  font-weight:700;
+  font-style:normal;
+  font-display:swap;
+}
+:root,body{
+  font-family:"KoPubWorld Dotum","Malgun Gothic","맑은 고딕",sans-serif!important;
+  font-weight:400;
+  font-synthesis:none;
+}
+button,input,select,textarea{
+  font-family:inherit!important;
+}
+.print-notice,.notice-editor-toolbar{
+  font-family:"KoPubWorld Dotum","Malgun Gothic","맑은 고딕",sans-serif!important;
+}
+.suite-nav{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:10px max(16px,4vw);
+  background:#fff;
+  border-bottom:1px solid #d9e2eb;
+  font:inherit;
+}
+.suite-nav a,.suite-nav button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:36px;
+  padding:7px 14px;
+  border:1px solid #d9e2eb;
+  border-radius:999px;
+  color:#193878;
+  background:#fff;
+  font:inherit;
+  font-weight:700;
+  line-height:1.4;
+  text-decoration:none;
+  cursor:pointer;
+  margin:0;
+  box-sizing:border-box;
+}
+.suite-nav [aria-current="page"]{
+  background:#edf3ff;
+  border-color:#c8d7f4;
+}
+.suite-nav a:hover,.suite-nav button:hover{
+  background:#edf3ff;
+}
+.suite-nav :focus-visible{
+  outline:3px solid #8caaf8;
+  outline-offset:2px;
+}
+
+/* Match the login shell and authenticated dashboard header. */
+html:has(#login:not([hidden])){overflow-y:scroll}
+#heading{padding:0}
+#heading,body > .top:has(> .suite-nav){
+  background:#07366b;
+  border-bottom:5px solid #07366b;
+  color:#fff;
+}
+#heading .top-inner{
+  box-sizing:border-box;
+  max-width:1420px;
+  margin:auto;
+  padding:26px 30px 28px;
+  font-size:14px;
+  line-height:1.55;
+}
+#heading .identity{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:13px;
+  font-weight:600;
+  letter-spacing:.04em;
+  color:#d4e5f6;
+  margin-bottom:8px;
+}
+#heading .brand-rule{
+  width:1px;
+  height:14px;
+  background:#7da4ca;
+}
+#heading h1{
+  font-size:34px;
+  line-height:1.3;
+  font-weight:800;
+  letter-spacing:-.035em;
+  margin:0;
+}
+#heading p{
+  font-size:14px;
+  color:#dce8f5;
+  margin:9px 0 0;
+}
+.top > .suite-nav{
+  box-sizing:border-box;
+  padding:10px max(30px, calc((100% - 1420px)/2 + 30px));
+  font-size:14px;
+  line-height:1.55;
+  border-bottom:0;
+}
+@media(max-width:650px){
+  #heading .top-inner{padding:20px 16px}
+  #heading h1{font-size:28px}
+  .top > .suite-nav{padding:10px 12px}
+}
+@media(max-width:360px){
+  #heading h1{font-size:24px}
+}
+
+
+/* Keep the shared top bar visible while reading/editing. */
+#heading,body > .top:has(> .suite-nav){
+  position:sticky;top:0;z-index:30;
+}
+html:has(body > .top:not([hidden]) > .suite-nav),
+html:has(.suite-revision-header){
+  scroll-padding-top:calc(var(--suite-header-height, 210px) + 16px);
+}
+.topbar.suite-revision-header{
+  display:block;position:sticky;top:0;z-index:30;
+  height:auto;min-height:0;padding:0;
+  background:#07366b;color:#fff;border-bottom:5px solid #07366b;
+}
+.suite-revision-head{
+  box-sizing:border-box;max-width:1420px;margin:auto;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;flex-wrap:wrap;padding:26px 30px 28px;
+}
+.suite-revision-header .eyebrow{margin-bottom:8px}
+.suite-revision-header h1{margin:0}
+.suite-revision-header .header-subtitle{margin:9px 0 0}
+.suite-revision-header > .suite-nav{
+  box-sizing:border-box;
+  padding:10px max(30px,calc((100% - 1420px)/2 + 30px));
+  font-size:14px;line-height:1.55;border:0;
+}
+@media(max-width:900px){
+  .suite-revision-header > .suite-nav{padding-inline:12px}
+}
+@media(max-width:650px){
+  .suite-revision-head{padding:20px 16px}
+}
+@media print{
+  #heading,body > .top:has(> .suite-nav),.topbar.suite-revision-header{position:static}
+}
+
+@media print{
+  .suite-nav{display:none!important}
+}
+</style></head>
+<body><header id="heading" class="top"><div class="top-inner"><div class="identity"><span>한양대학교</span><span class="brand-rule" aria-hidden="true"></span><span>RESEARCH ADMINISTRATION</span></div><h1>연구규정 고도화 Workbench (관리자용)</h1><p>상위법령 개정 모니터링 및 대학 연구관리 규정 개정 지원 시스템</p></div><nav class="suite-nav" id="loginSuiteNav" aria-label="연구규정 업무 시스템"><a href="https://research-support-wiki-test.vleed.workers.dev/regulations" target="_blank" rel="noopener noreferrer">내부 규정 통합 저장소 (테스트)</a><a href="https://min-worklab.github.io/regulation-workbench-web/" aria-current="page">연구규정 고도화 Workbench</a><a href="https://min-worklab.github.io/regulation-workbench-web/?view=revision">규정 개정 시스템</a><a href="https://research-support-wiki-test.vleed.workers.dev/admin" target="_blank" rel="noopener noreferrer">연구지원 WIKI (테스트)</a></nav></header>
 <main id="login"><h2>GitHub 연결</h2><p>기존 비공개 저장소의 규정 및 법령 자료를 불러옵니다. 토큰은 이 화면을 닫으면 사라지며 저장하지 않습니다.</p><form id="loginForm"><label for="token">Fine-grained personal access token</label><input id="token" type="password" autocomplete="off" spellcheck="false" required><button id="connect">Workbench 열기</button></form><p>토큰은 regulation-workbench 저장소만 선택하고 Contents 읽기 및 쓰기(내부 규정 등록 시 필요), Actions 읽기 및 쓰기 권한으로 발급하세요. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">토큰 발급</a></p><p id="status" role="status"></p></main><iframe id="workspace" title="연구규정 고도화 Workbench" hidden></iframe>
 <script>
 (()=>{'use strict';
@@ -185,21 +354,154 @@ function installRevisionEngine(revisionData,engine){
  revisionData.textContent=JSON.stringify(html);
 }
 
+
 function applySuitePresentation(doc,revisionData){
- const style=doc.createElement('style');style.textContent="@font-face {\n font-family:\"KoPubWorld Dotum\";\n src:local(\"KoPubWorldDotum Medium\"),local(\"KoPubWorldDotum_Pro Medium\"),url(\"https://cdn.jsdelivr.net/gh/projectnoonnu/2507-1@1.0/KoPubWorldDotumMedium.woff2\") format(\"woff2\");\n font-weight:400;font-style:normal;font-display:swap;\n}\n@font-face {\n font-family:\"KoPubWorld Dotum\";\n src:local(\"KoPubWorldDotum Bold\"),local(\"KoPubWorldDotum_Pro Bold\"),url(\"https://cdn.jsdelivr.net/gh/projectnoonnu/2507-1@1.0/KoPubWorldDotumBold.woff2\") format(\"woff2\");\n font-weight:700;font-style:normal;font-display:swap;\n}\n:root,body{font-family:\"KoPubWorld Dotum\",\"Malgun Gothic\",\"맑은 고딕\",sans-serif!important;font-weight:400;font-synthesis:none}button,input,select,textarea{font-family:inherit!important}.print-notice,.notice-editor-toolbar{font-family:\"KoPubWorld Dotum\",\"Malgun Gothic\",\"맑은 고딕\",sans-serif!important}\n.suite-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px max(16px,4vw);background:#fff;border-bottom:1px solid #d9e2eb;font:inherit}.suite-nav a,.suite-nav button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 14px;border:1px solid #d9e2eb;border-radius:999px;color:#193878;background:#fff;font:inherit;font-weight:700;line-height:1.4;text-decoration:none;cursor:pointer;margin:0;box-sizing:border-box}.suite-nav [aria-current=\"page\"]{background:#edf3ff;border-color:#c8d7f4;color:#193878}.suite-nav a:hover,.suite-nav button:hover{background:#edf3ff}.suite-nav :focus-visible{outline:3px solid #8caaf8;outline-offset:2px}@media print{.suite-nav{display:none!important}}";doc.head.append(style);
- if(revisionData){let html=JSON.parse(revisionData.textContent);html=html.replace('</head>',"<style>@font-face {\n font-family:\"KoPubWorld Dotum\";\n src:local(\"KoPubWorldDotum Medium\"),local(\"KoPubWorldDotum_Pro Medium\"),url(\"https://cdn.jsdelivr.net/gh/projectnoonnu/2507-1@1.0/KoPubWorldDotumMedium.woff2\") format(\"woff2\");\n font-weight:400;font-style:normal;font-display:swap;\n}\n@font-face {\n font-family:\"KoPubWorld Dotum\";\n src:local(\"KoPubWorldDotum Bold\"),local(\"KoPubWorldDotum_Pro Bold\"),url(\"https://cdn.jsdelivr.net/gh/projectnoonnu/2507-1@1.0/KoPubWorldDotumBold.woff2\") format(\"woff2\");\n font-weight:700;font-style:normal;font-display:swap;\n}\n:root,body{font-family:\"KoPubWorld Dotum\",\"Malgun Gothic\",\"맑은 고딕\",sans-serif!important;font-weight:400;font-synthesis:none}button,input,select,textarea{font-family:inherit!important}.print-notice,.notice-editor-toolbar{font-family:\"KoPubWorld Dotum\",\"Malgun Gothic\",\"맑은 고딕\",sans-serif!important}\n.suite-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px max(16px,4vw);background:#fff;border-bottom:1px solid #d9e2eb;font:inherit}.suite-nav a,.suite-nav button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 14px;border:1px solid #d9e2eb;border-radius:999px;color:#193878;background:#fff;font:inherit;font-weight:700;line-height:1.4;text-decoration:none;cursor:pointer;margin:0;box-sizing:border-box}.suite-nav [aria-current=\"page\"]{background:#edf3ff;border-color:#c8d7f4;color:#193878}.suite-nav a:hover,.suite-nav button:hover{background:#edf3ff}.suite-nav :focus-visible{outline:3px solid #8caaf8;outline-offset:2px}@media print{.suite-nav{display:none!important}}</style></head>");revisionData.textContent=JSON.stringify(html);}
- const makeNav=(isRevision)=>{
-  const nav=doc.createElement('nav');nav.className='suite-nav';nav.setAttribute('aria-label','연구규정 업무 시스템');
-  const link=(label,url)=>{const a=doc.createElement('a');a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener noreferrer';nav.append(a);};
-  const button=(label,active,handler)=>{const b=doc.createElement('button');b.type='button';b.textContent=label;if(active)b.setAttribute('aria-current','page');else b.addEventListener('click',handler);nav.append(b);};
-  link('내부 규정 통합 저장소 (테스트)',"https://research-support-wiki-test.vleed.workers.dev/regulations");
-  button('연구규정 고도화 Workbench',!isRevision,()=>doc.getElementById('backWorkbench')?.click());
-  button('규정 개정 시스템',isRevision,()=>doc.getElementById('openRevision')?.click());
-  link('연구지원 WIKI (테스트)',"https://research-support-wiki-test.vleed.workers.dev/admin");return nav;
- };
- const top=doc.querySelector('body > .top'),revision=doc.getElementById('revisionView');
- if(top)top.append(makeNav(false));if(revision){revision.prepend(makeNav(true));const f=doc.getElementById('revisionFrame');if(f)f.style.height='calc(100dvh - 125px)';}
+  const style=doc.createElement('style');
+  style.textContent="\n@font-face{\n  font-family:\"KoPubWorld Dotum\";\n  src:local(\"KoPubWorldDotum Medium\"),\n  local(\"KoPubWorldDotum_Pro Medium\"),\n  url(\"https://cdn.jsdelivr.net/gh/projectnoonnu/2507-1@1.0/KoPubWorldDotumMedium.woff2\") format(\"woff2\");\n  font-weight:400;\n  font-style:normal;\n  font-display:swap;\n}\n@font-face{\n  font-family:\"KoPubWorld Dotum\";\n  src:local(\"KoPubWorldDotum Bold\"),\n  local(\"KoPubWorldDotum_Pro Bold\"),\n  url(\"https://cdn.jsdelivr.net/gh/projectnoonnu/2507-1@1.0/KoPubWorldDotumBold.woff2\") format(\"woff2\");\n  font-weight:700;\n  font-style:normal;\n  font-display:swap;\n}\n:root,body{\n  font-family:\"KoPubWorld Dotum\",\"Malgun Gothic\",\"맑은 고딕\",sans-serif!important;\n  font-weight:400;\n  font-synthesis:none;\n}\nbutton,input,select,textarea{\n  font-family:inherit!important;\n}\n.print-notice,.notice-editor-toolbar{\n  font-family:\"KoPubWorld Dotum\",\"Malgun Gothic\",\"맑은 고딕\",sans-serif!important;\n}\n.suite-nav{\n  display:flex;\n  align-items:center;\n  gap:8px;\n  flex-wrap:wrap;\n  padding:10px max(16px,4vw);\n  background:#fff;\n  border-bottom:1px solid #d9e2eb;\n  font:inherit;\n}\n.suite-nav a,.suite-nav button{\n  display:inline-flex;\n  align-items:center;\n  justify-content:center;\n  min-height:36px;\n  padding:7px 14px;\n  border:1px solid #d9e2eb;\n  border-radius:999px;\n  color:#193878;\n  background:#fff;\n  font:inherit;\n  font-weight:700;\n  line-height:1.4;\n  text-decoration:none;\n  cursor:pointer;\n  margin:0;\n  box-sizing:border-box;\n}\n.suite-nav [aria-current=\"page\"]{\n  background:#edf3ff;\n  border-color:#c8d7f4;\n}\n.suite-nav a:hover,.suite-nav button:hover{\n  background:#edf3ff;\n}\n.suite-nav :focus-visible{\n  outline:3px solid #8caaf8;\n  outline-offset:2px;\n}\n\n/* Match the login shell and authenticated dashboard header. */\nhtml:has(#login:not([hidden])){overflow-y:scroll}\n#heading{padding:0}\n#heading,body > .top:has(> .suite-nav){\n  background:#07366b;\n  border-bottom:5px solid #07366b;\n  color:#fff;\n}\n#heading .top-inner{\n  box-sizing:border-box;\n  max-width:1420px;\n  margin:auto;\n  padding:26px 30px 28px;\n  font-size:14px;\n  line-height:1.55;\n}\n#heading .identity{\n  display:flex;\n  align-items:center;\n  gap:12px;\n  font-size:13px;\n  font-weight:600;\n  letter-spacing:.04em;\n  color:#d4e5f6;\n  margin-bottom:8px;\n}\n#heading .brand-rule{\n  width:1px;\n  height:14px;\n  background:#7da4ca;\n}\n#heading h1{\n  font-size:34px;\n  line-height:1.3;\n  font-weight:800;\n  letter-spacing:-.035em;\n  margin:0;\n}\n#heading p{\n  font-size:14px;\n  color:#dce8f5;\n  margin:9px 0 0;\n}\n.top > .suite-nav{\n  box-sizing:border-box;\n  padding:10px max(30px, calc((100% - 1420px)/2 + 30px));\n  font-size:14px;\n  line-height:1.55;\n  border-bottom:0;\n}\n@media(max-width:650px){\n  #heading .top-inner{padding:20px 16px}\n  #heading h1{font-size:28px}\n  .top > .suite-nav{padding:10px 12px}\n}\n@media(max-width:360px){\n  #heading h1{font-size:24px}\n}\n\n\n/* Keep the shared top bar visible while reading/editing. */\n#heading,body > .top:has(> .suite-nav){\n  position:sticky;top:0;z-index:30;\n}\nhtml:has(body > .top:not([hidden]) > .suite-nav),\nhtml:has(.suite-revision-header){\n  scroll-padding-top:calc(var(--suite-header-height, 210px) + 16px);\n}\n.topbar.suite-revision-header{\n  display:block;position:sticky;top:0;z-index:30;\n  height:auto;min-height:0;padding:0;\n  background:#07366b;color:#fff;border-bottom:5px solid #07366b;\n}\n.suite-revision-head{\n  box-sizing:border-box;max-width:1420px;margin:auto;\n  display:flex;align-items:center;justify-content:space-between;\n  gap:16px;flex-wrap:wrap;padding:26px 30px 28px;\n}\n.suite-revision-header .eyebrow{margin-bottom:8px}\n.suite-revision-header h1{margin:0}\n.suite-revision-header .header-subtitle{margin:9px 0 0}\n.suite-revision-header > .suite-nav{\n  box-sizing:border-box;\n  padding:10px max(30px,calc((100% - 1420px)/2 + 30px));\n  font-size:14px;line-height:1.55;border:0;\n}\n@media(max-width:900px){\n  .suite-revision-header > .suite-nav{padding-inline:12px}\n}\n@media(max-width:650px){\n  .suite-revision-head{padding:20px 16px}\n}\n@media print{\n  #heading,body > .top:has(> .suite-nav),.topbar.suite-revision-header{position:static}\n}\n\n@media print{\n  .suite-nav{display:none!important}\n}\n";
+  doc.head.append(style);
+
+  if(revisionData){
+    let html=JSON.parse(revisionData.textContent);
+    html=html.replace('</head>',"<style>\n@font-face{\n  font-family:\"KoPubWorld Dotum\";\n  src:local(\"KoPubWorldDotum Medium\"),\n  local(\"KoPubWorldDotum_Pro Medium\"),\n  url(\"https://cdn.jsdelivr.net/gh/projectnoonnu/2507-1@1.0/KoPubWorldDotumMedium.woff2\") format(\"woff2\");\n  font-weight:400;\n  font-style:normal;\n  font-display:swap;\n}\n@font-face{\n  font-family:\"KoPubWorld Dotum\";\n  src:local(\"KoPubWorldDotum Bold\"),\n  local(\"KoPubWorldDotum_Pro Bold\"),\n  url(\"https://cdn.jsdelivr.net/gh/projectnoonnu/2507-1@1.0/KoPubWorldDotumBold.woff2\") format(\"woff2\");\n  font-weight:700;\n  font-style:normal;\n  font-display:swap;\n}\n:root,body{\n  font-family:\"KoPubWorld Dotum\",\"Malgun Gothic\",\"맑은 고딕\",sans-serif!important;\n  font-weight:400;\n  font-synthesis:none;\n}\nbutton,input,select,textarea{\n  font-family:inherit!important;\n}\n.print-notice,.notice-editor-toolbar{\n  font-family:\"KoPubWorld Dotum\",\"Malgun Gothic\",\"맑은 고딕\",sans-serif!important;\n}\n.suite-nav{\n  display:flex;\n  align-items:center;\n  gap:8px;\n  flex-wrap:wrap;\n  padding:10px max(16px,4vw);\n  background:#fff;\n  border-bottom:1px solid #d9e2eb;\n  font:inherit;\n}\n.suite-nav a,.suite-nav button{\n  display:inline-flex;\n  align-items:center;\n  justify-content:center;\n  min-height:36px;\n  padding:7px 14px;\n  border:1px solid #d9e2eb;\n  border-radius:999px;\n  color:#193878;\n  background:#fff;\n  font:inherit;\n  font-weight:700;\n  line-height:1.4;\n  text-decoration:none;\n  cursor:pointer;\n  margin:0;\n  box-sizing:border-box;\n}\n.suite-nav [aria-current=\"page\"]{\n  background:#edf3ff;\n  border-color:#c8d7f4;\n}\n.suite-nav a:hover,.suite-nav button:hover{\n  background:#edf3ff;\n}\n.suite-nav :focus-visible{\n  outline:3px solid #8caaf8;\n  outline-offset:2px;\n}\n\n/* Match the login shell and authenticated dashboard header. */\nhtml:has(#login:not([hidden])){overflow-y:scroll}\n#heading{padding:0}\n#heading,body > .top:has(> .suite-nav){\n  background:#07366b;\n  border-bottom:5px solid #07366b;\n  color:#fff;\n}\n#heading .top-inner{\n  box-sizing:border-box;\n  max-width:1420px;\n  margin:auto;\n  padding:26px 30px 28px;\n  font-size:14px;\n  line-height:1.55;\n}\n#heading .identity{\n  display:flex;\n  align-items:center;\n  gap:12px;\n  font-size:13px;\n  font-weight:600;\n  letter-spacing:.04em;\n  color:#d4e5f6;\n  margin-bottom:8px;\n}\n#heading .brand-rule{\n  width:1px;\n  height:14px;\n  background:#7da4ca;\n}\n#heading h1{\n  font-size:34px;\n  line-height:1.3;\n  font-weight:800;\n  letter-spacing:-.035em;\n  margin:0;\n}\n#heading p{\n  font-size:14px;\n  color:#dce8f5;\n  margin:9px 0 0;\n}\n.top > .suite-nav{\n  box-sizing:border-box;\n  padding:10px max(30px, calc((100% - 1420px)/2 + 30px));\n  font-size:14px;\n  line-height:1.55;\n  border-bottom:0;\n}\n@media(max-width:650px){\n  #heading .top-inner{padding:20px 16px}\n  #heading h1{font-size:28px}\n  .top > .suite-nav{padding:10px 12px}\n}\n@media(max-width:360px){\n  #heading h1{font-size:24px}\n}\n\n\n/* Keep the shared top bar visible while reading/editing. */\n#heading,body > .top:has(> .suite-nav){\n  position:sticky;top:0;z-index:30;\n}\nhtml:has(body > .top:not([hidden]) > .suite-nav),\nhtml:has(.suite-revision-header){\n  scroll-padding-top:calc(var(--suite-header-height, 210px) + 16px);\n}\n.topbar.suite-revision-header{\n  display:block;position:sticky;top:0;z-index:30;\n  height:auto;min-height:0;padding:0;\n  background:#07366b;color:#fff;border-bottom:5px solid #07366b;\n}\n.suite-revision-head{\n  box-sizing:border-box;max-width:1420px;margin:auto;\n  display:flex;align-items:center;justify-content:space-between;\n  gap:16px;flex-wrap:wrap;padding:26px 30px 28px;\n}\n.suite-revision-header .eyebrow{margin-bottom:8px}\n.suite-revision-header h1{margin:0}\n.suite-revision-header .header-subtitle{margin:9px 0 0}\n.suite-revision-header > .suite-nav{\n  box-sizing:border-box;\n  padding:10px max(30px,calc((100% - 1420px)/2 + 30px));\n  font-size:14px;line-height:1.55;border:0;\n}\n@media(max-width:900px){\n  .suite-revision-header > .suite-nav{padding-inline:12px}\n}\n@media(max-width:650px){\n  .suite-revision-head{padding:20px 16px}\n}\n@media print{\n  #heading,body > .top:has(> .suite-nav),.topbar.suite-revision-header{position:static}\n}\n\n@media print{\n  .suite-nav{display:none!important}\n}\n</style></head>");
+    revisionData.textContent=JSON.stringify(html);
+  }
+
+  const makeNav=(isRevision)=>{
+    const nav=doc.createElement('nav');
+    nav.className='suite-nav';
+    nav.setAttribute('aria-label','연구규정 업무 시스템');
+
+    const link=(label,url)=>{
+      const a=doc.createElement('a');
+      a.textContent=label;
+      a.href=url;
+      a.target='_blank';
+      a.rel='noopener noreferrer';
+      nav.append(a);
+    };
+
+    const button=(label,active,handler)=>{
+      const b=doc.createElement('button');
+      b.type='button';
+      b.textContent=label;
+
+      if(active)
+        b.setAttribute('aria-current','page');
+      else
+        b.addEventListener('click',handler);
+
+      nav.append(b);
+    };
+
+    link(
+      '내부 규정 통합 저장소 (테스트)',
+      "https://research-support-wiki-test.vleed.workers.dev/regulations"
+    );
+
+    button(
+      '연구규정 고도화 Workbench',
+      !isRevision,
+      ()=>doc.getElementById('backWorkbench')?.click()
+    );
+
+    button(
+      '규정 개정 시스템',
+      isRevision,
+      ()=>doc.getElementById('openRevision')?.click()
+    );
+
+    link(
+      '연구지원 WIKI (테스트)',
+      "https://research-support-wiki-test.vleed.workers.dev/admin"
+    );
+
+    return nav;
+  };
+
+  const trackHeader=(header)=>{
+    const owner=header.ownerDocument;
+    const win=owner.defaultView;
+    const sync=()=>{
+      const height=header.getBoundingClientRect().height;
+      if(height>0)owner.documentElement.style.setProperty('--suite-header-height',height+'px');
+    };
+    sync();
+    if(win?.ResizeObserver)new win.ResizeObserver(sync).observe(header);
+    win?.addEventListener('resize',sync);
+  };
+  const top=doc.querySelector('body > .top');
+  const revision=doc.getElementById('revisionView');
+
+  // Match the navigation to the visible content card, including responsive widths.
+  if(top){
+    const title=top.querySelector('h1');
+    if(title && title.textContent.trim()==='연구규정 고도화 Workbench')title.textContent+=' (관리자용)';
+    const nav=makeNav(false);
+    top.append(nav);
+    trackHeader(top);
+    const wrap=doc.querySelector('body > .wrap');
+    const card=wrap?.querySelector('.card');
+    const alignNav=()=>{
+      if(!card)return;
+      const area=card.getBoundingClientRect();
+      const bar=nav.getBoundingClientRect();
+      if(area.width<=0 || bar.width<=0)return;
+      nav.style.paddingInlineStart=Math.max(12,area.left-bar.left)+'px';
+      nav.style.paddingInlineEnd=Math.max(12,bar.right-area.right)+'px';
+    };
+    alignNav();
+    const win=doc.defaultView;
+    if(win){
+      win.addEventListener('resize',alignNav);
+      if(win.ResizeObserver && wrap){
+        const observer=new win.ResizeObserver(alignNav);
+        observer.observe(wrap);
+      }
+    }
+  }
+
+  const step1=doc.querySelector('#flow1 p');
+  if(step1 && step1.textContent.trim()==='자동 조회된 현재·시행예정·연혁 확인'){
+    step1.replaceChildren(doc.createTextNode('자동 조회된 현재·시행예정·'),doc.createElement('br'),doc.createTextNode('연혁 확인'));
+  }
+
+  if(revision){
+    // Keep the original parent return control as a fallback.
+    const fallback=makeNav(true);
+    revision.prepend(fallback);
+    const originalBar=revision.querySelector('.revision-nav');
+    const f=doc.getElementById('revisionFrame');
+    if(f){
+      f.style.height='calc(100dvh - 125px)';
+      const mountRevisionHeader=()=>{
+        try{
+          const child=f.contentDocument;
+          const header=child?.querySelector('body > .topbar');
+          if(!header)return;
+          if(!header.querySelector('.suite-nav')){
+            const inner=child.createElement('div');
+            inner.className='suite-revision-head';
+            while(header.firstChild)inner.append(header.firstChild);
+            header.append(inner,makeNav(true));
+            header.classList.add('suite-revision-header');
+            trackHeader(header);
+          }
+          fallback.hidden=true;
+          if(originalBar)originalBar.hidden=true;
+          f.style.height='100dvh';
+        }catch(err){
+          fallback.hidden=false;
+          if(originalBar)originalBar.hidden=false;
+          f.style.height='calc(100dvh - 125px)';
+          console.warn('Revision presentation fallback',err);
+        }
+      };
+      f.addEventListener('load',mountRevisionHeader);
+      mountRevisionHeader();
+    }
+  }
 }
+
 function mount(doc,engine){
  const revisionData=doc.getElementById('revisionData');
  if(revisionData){const revisionHTML=JSON.parse(revisionData.textContent);if(!revisionHTML.includes('analyzer-header-alignment')){revisionData.textContent=JSON.stringify(revisionHTML.replace('</head>', '<style>'+"/* analyzer-header-alignment */\n.analysis-import-head > div:first-child,\n.post-apply-review-head > div:first-child { flex: 1 1 0; min-width: 0; overflow-wrap: break-word; word-break: keep-all; }\n.analysis-import-head > .analysis-import-actions,\n.post-apply-review-head > .analysis-import-actions { flex: 0 0 auto; align-items: center; flex-wrap: nowrap; }\n.analysis-import-actions > .button { flex: 0 0 auto; white-space: nowrap; }\n@media (max-width: 900px) {\n  .analysis-import-head, .post-apply-review-head { flex-direction: column; align-items: flex-start; }\n  .analysis-import-head > div:first-child, .post-apply-review-head > div:first-child { flex: auto; width: 100%; }\n  .analysis-import-head > .analysis-import-actions, .post-apply-review-head > .analysis-import-actions { width: 100%; flex-wrap: wrap; justify-content: flex-start; }\n}\n"+'</style></head>'));}}
