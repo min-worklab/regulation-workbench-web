@@ -182,7 +182,7 @@ html:has(.suite-revision-header){
   .suite-nav{display:none!important}
 }
 </style></head>
-<body><header id="heading" class="top"><div class="top-inner"><div class="identity"><span>한양대학교</span><span class="brand-rule" aria-hidden="true"></span><span>RESEARCH ADMINISTRATION</span></div><h1>연구규정 고도화 Workbench (관리자용)</h1><p>상위법령 개정 모니터링 및 대학 연구관리 규정 개정 지원 시스템</p></div><nav class="suite-nav" id="loginSuiteNav" aria-label="연구규정 업무 시스템"><a href="https://research-support-wiki-test.vleed.workers.dev/regulations" target="_blank" rel="noopener noreferrer">내부 규정 통합 저장소 (테스트)</a><a href="https://min-worklab.github.io/regulation-workbench-web/" aria-current="page">연구규정 고도화 Workbench</a><a href="https://min-worklab.github.io/regulation-workbench-web/?view=revision">규정 개정 시스템</a><a href="https://research-support-wiki-test.vleed.workers.dev/admin" target="_blank" rel="noopener noreferrer">연구지원 WIKI (테스트)</a></nav></header>
+<body><header id="heading" class="top"><div class="top-inner"><div class="identity"><span>한양대학교</span><span class="brand-rule" aria-hidden="true"></span><span>RESEARCH ADMINISTRATION</span></div><h1>연구규정 고도화 Workbench (관리자용)</h1><p>상위법령 개정 모니터링 및 대학 연구관리 규정 개정 지원 시스템</p></div><nav class="suite-nav" id="loginSuiteNav" aria-label="연구규정 업무 시스템"><a href="https://research-support-wiki-team.vleed.workers.dev/regulations" target="_blank" rel="noopener noreferrer">내부 규정 통합 저장소</a><a href="https://min-worklab.github.io/regulation-workbench-web/" aria-current="page">연구규정 고도화 Workbench</a><a href="https://min-worklab.github.io/regulation-workbench-web/?view=revision">규정 개정 시스템</a><a href="https://research-support-wiki-team.vleed.workers.dev/admin" target="_blank" rel="noopener noreferrer">연구지원 WIKI</a></nav></header>
 <main id="login"><h2>GitHub 연결</h2><p>기존 비공개 저장소의 규정 및 법령 자료를 불러옵니다. 토큰은 이 화면을 닫으면 사라지며 저장하지 않습니다.</p><form id="loginForm"><label for="token">Fine-grained personal access token</label><input id="token" type="password" autocomplete="off" spellcheck="false" required><button id="connect">Workbench 열기</button></form><p>토큰은 regulation-workbench 저장소만 선택하고 Contents 읽기 및 쓰기(내부 규정 등록 시 필요), Actions 읽기 및 쓰기 권한으로 발급하세요. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">토큰 발급</a></p><p id="status" role="status"></p></main><iframe id="workspace" title="연구규정 고도화 Workbench" hidden></iframe>
 <script>
 (()=>{'use strict';
@@ -394,8 +394,8 @@ function applySuitePresentation(doc,revisionData){
     };
 
     link(
-      '내부 규정 통합 저장소 (테스트)',
-      "https://research-support-wiki-test.vleed.workers.dev/regulations"
+      '내부 규정 통합 저장소',
+      "https://research-support-wiki-team.vleed.workers.dev/regulations"
     );
 
     button(
@@ -411,8 +411,8 @@ function applySuitePresentation(doc,revisionData){
     );
 
     link(
-      '연구지원 WIKI (테스트)',
-      "https://research-support-wiki-test.vleed.workers.dev/admin"
+      '연구지원 WIKI',
+      "https://research-support-wiki-team.vleed.workers.dev/admin"
     );
 
     return nav;
