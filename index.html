@@ -858,6 +858,38 @@ function installRegistryRevision(doc){
  data.textContent=JSON.stringify(html);
 }
 
+function mountLawAlertSettings(doc){
+ const nav=doc.querySelector('.suite-nav');
+ if(!nav||doc.getElementById('lawAlertSettingsButton'))return;
+ const create=(tag,text)=>{const n=doc.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
+ const entry=create('button','이메일 알림 설정');entry.type='button';entry.id='lawAlertSettingsButton';nav.append(entry);
+ const dialog=create('dialog');dialog.setAttribute('aria-labelledby','lawAlertTitle');dialog.className='law-alert-dialog';
+ const css=create('style', '.law-alert-dialog{box-sizing:border-box;width:min(560px,calc(100vw - 32px));border:1px solid #d9e2eb;border-radius:18px;padding:26px;color:#172e48;background:white;font:inherit;max-height:calc(100vh - 32px);overflow:auto}.law-alert-dialog::backdrop{background:rgba(15,32,53,.48)}.law-alert-dialog h2{font-size:22px;margin:0}.law-alert-dialog .la-head,.law-alert-dialog .la-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.law-alert-dialog .la-field{display:block;margin:18px 0}.law-alert-dialog textarea{width:100%;min-height:88px;box-sizing:border-box;font:inherit;padding:12px;border:1px solid #d9e2eb;border-radius:9px;resize:vertical;color:#172e48}.law-alert-dialog input[type=checkbox]{width:18px;height:18px;vertical-align:middle}.law-alert-dialog .la-muted{font-size:13px;color:#536775;line-height:1.55}.law-alert-dialog .la-status{background:#eef3f9;padding:14px;border-radius:10px;margin:16px 0;line-height:1.6}.law-alert-dialog .la-actions{justify-content:flex-end}.law-alert-dialog button{cursor:pointer}.law-alert-dialog button:disabled{opacity:.5;cursor:not-allowed}');
+ doc.head.append(css);
+ const head=create('div');head.className='la-head';const title=create('h2','상위법령 개정 이메일 알림');title.id='lawAlertTitle';const close=create('button','닫기');close.type='button';close.className='btn alt';close.onclick=()=>dialog.close();head.append(title,close);
+ const toggleLabel=create('label');toggleLabel.className='la-field';const toggle=create('input');toggle.type='checkbox';toggleLabel.append(toggle,doc.createTextNode(' 정기 이메일 알림 사용'));
+ const recipientLabel=create('label');recipientLabel.className='la-field';recipientLabel.append(create('strong','수신 이메일 주소'));const recipients=create('textarea');recipients.placeholder='이메일 주소를 한 줄에 하나씩 입력';recipients.setAttribute('aria-label','수신 이메일 주소');recipientLabel.append(recipients);const hint=create('p','최대 10명 · 줄바꿈 또는 쉼표로 구분');hint.className='la-muted';recipientLabel.append(hint);
+ const meta=create('p','발신 계정은 별도로 등록한 SMTP 계정을 사용합니다. 정기 조회: 매월 1일 오전 9시.');meta.className='la-muted';
+ const status=create('div');status.className='la-status';status.setAttribute('aria-live','polite');
+ const feedback=create('p');feedback.className='la-muted';feedback.setAttribute('role','status');
+ const actions=create('div');actions.className='la-actions';
+ const button=(name)=>{const b=create('button',name);b.type='button';b.className='btn alt';return b;};const refresh=button('새로고침'),test=button('테스트 메일 발송'),save=button('설정 저장');save.className='btn';actions.append(refresh,test,save);
+ dialog.append(head,toggleLabel,recipientLabel,meta,status,feedback,actions);doc.body.append(dialog);
+ const configPath='/contents/config/law-alert-settings.json',branch='law-alert-settings';
+ let current=null,sha='',busy=false;
+ const parse=()=>{const a=recipients.value.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);const re=/^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,63}$/;if(a.length>10||a.some(x=>x.length>254||!re.test(x))||new Set(a.map(x=>x.toLowerCase())).size!==a.length)throw Error('유효한 이메일 주소를 중복 없이 최대 10개까지 입력하세요.');if(toggle.checked&&!a.length)throw Error('알림을 사용하려면 수신자를 등록하세요.');return a;};
+ const dirty=()=>{try{return !current||toggle.checked!==current.enabled||JSON.stringify(parse())!==JSON.stringify(current.recipients);}catch{return true;}};
+ const controls=()=>{toggle.disabled=recipients.disabled=busy||!current;save.disabled=busy||!current||!dirty();test.disabled=busy||!current||dirty()||!current.recipients.length;refresh.disabled=busy;};
+ const stamp=(v)=>{if(!v?.at)return '발송 이력 없음';const d=new Date(v.at);return (Number.isNaN(d.valueOf())?'일시 미확인':d.toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}))+' · '+(v.result==='success'?'SMTP 발송 수락':v.result==='failed'?'발송 실패':'확인 필요');};
+ async function readStatus(){status.replaceChildren(create('div','발송 상태를 불러오는 중…'));try{const raw=await api('/contents/law-alert-status.json?ref=law-history',{raw:true});const data=JSON.parse(raw);status.replaceChildren(create('div','최근 정기 알림: '+stamp(data.regular)),create('div','최근 테스트: '+stamp(data.test)));}catch(e){status.replaceChildren(create('div',e.message.includes('HTTP 404')?'아직 발송 이력이 없습니다.':'발송 이력을 조회하지 못했습니다.'));}}
+ async function load(){busy=true;current=null;controls();feedback.textContent='설정을 불러오는 중…';try{const f=await api(configPath+'?ref='+branch);const v=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\s/g,'')),c=>c.charCodeAt(0))));if(v.schema_version!==1||typeof v.enabled!=='boolean'||!Array.isArray(v.recipients))throw Error('설정 형식을 확인하세요.');current=v;sha=f.sha;toggle.checked=v.enabled;recipients.value=v.recipients.join('\n');feedback.textContent='';}catch(e){feedback.textContent='설정 조회 실패: '+e.message;}await readStatus();busy=false;controls();}
+ toggle.onchange=recipients.oninput=controls;
+ save.onclick=async()=>{if(busy||!current)return;try{const list=parse();if(!dirty())return;busy=true;controls();const enabled=toggle.checked;const next={schema_version:1,enabled,recipients:list,start:enabled&&!current.enabled?new Date().toISOString():current.start||null};const text=JSON.stringify(next,null,2)+'\n';const bytes=new TextEncoder().encode(text),content=btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(''));const response=await api(configPath,{method:'PUT',body:{message:'Update law alert recipient settings',branch,sha,content}});current=next;sha=response.content.sha;feedback.textContent='설정이 저장되었습니다.';}catch(e){feedback.textContent='저장 실패: '+e.message+' · 다른 관리자가 수정했다면 새로고침하세요.';}finally{busy=false;controls();}};
+ test.onclick=async()=>{if(busy||dirty()||!current?.recipients.length)return;if(!doc.defaultView.confirm('저장된 수신자에게 테스트 메일을 발송할까요?\n'+current.recipients.join('\n')))return;busy=true;controls();try{await api('/actions/workflows/law-alert-test.yml/dispatches',{method:'POST',body:{ref:'main',inputs:{settings_sha:sha}}});feedback.textContent='테스트 발송을 요청했습니다. 완료 후 새로고침해 발송 결과를 확인하세요.';}catch(e){feedback.textContent='테스트 요청 실패: '+e.message;}finally{busy=false;controls();}};
+ refresh.onclick=()=>{if(!dirty()||!current||doc.defaultView.confirm('저장하지 않은 변경을 취소하고 새로고침할까요?'))load();};
+ entry.onclick=()=>{dialog.showModal();load();};
+}
+
 function mount(doc,engine){
  const revisionData=doc.getElementById('revisionData');
  if(revisionData){const revisionHTML=JSON.parse(revisionData.textContent);if(!revisionHTML.includes('analyzer-header-alignment')){revisionData.textContent=JSON.stringify(revisionHTML.replace('</head>', '<style>'+"/* analyzer-header-alignment */\n.analysis-import-head > div:first-child,\n.post-apply-review-head > div:first-child { flex: 1 1 0; min-width: 0; overflow-wrap: break-word; word-break: keep-all; }\n.analysis-import-head > .analysis-import-actions,\n.post-apply-review-head > .analysis-import-actions { flex: 0 0 auto; align-items: center; flex-wrap: nowrap; }\n.analysis-import-actions > .button { flex: 0 0 auto; white-space: nowrap; }\n@media (max-width: 900px) {\n  .analysis-import-head, .post-apply-review-head { flex-direction: column; align-items: flex-start; }\n  .analysis-import-head > div:first-child, .post-apply-review-head > div:first-child { flex: auto; width: 100%; }\n  .analysis-import-head > .analysis-import-actions, .post-apply-review-head > .analysis-import-actions { width: 100%; flex-wrap: wrap; justify-content: flex-start; }\n}\n"+'</style></head>'));}}
@@ -883,6 +915,7 @@ function mount(doc,engine){
  if(revisionData){try{revisionData.textContent=JSON.stringify(patchAppendixEditing(JSON.parse(revisionData.textContent)));}catch(error){console.warn('별표·별지 편집 기능 설치 실패: 기존 관리자 기능 유지',error);}}
  if(revisionData){try{installRegistryRevision(doc);}catch(error){console.warn('관리자 공식 저장소 조회 UI 설치 실패: 직접 업로드 유지',error?.message);}}
  applySuitePresentation(doc,revisionData);
+ try{mountLawAlertSettings(doc);}catch(error){console.warn('이메일 알림 설정 화면 설치 실패');}
  const section=doc.getElementById('gptStep');if(!section||!doc.getElementById('judgmentInput'))throw Error('Workbench 화면 구조가 변경되었습니다.');
  const p=section.querySelector('p');p.textContent='STEP 3에서 비교 구간을 선택한 후 직접 AI 분석을 실행하세요. 결과는 검증을 거쳐 STEP 5에 자동 등록됩니다.';
  const panel=doc.createElement('div');panel.className='snapshot-note';panel.innerHTML='<label><input type="checkbox" id="confirmWorkbenchAnalysis"> AI 학습 설정을 확인했으며 선택한 내부 규정 텍스트의 Copilot 전송을 승인합니다.</label><div class="revision-actions"><button type="button" class="btn" id="directAnalysis">Copilot 분석 실행</button></div><p id="directStatus" role="status">필요할 때만 수동 실행합니다. 무료 한도 초과 시 자동 재시도하지 않습니다. <a href="https://github.com/settings/billing" target="_blank" rel="noopener noreferrer">GitHub 사용량 확인</a></p>';
